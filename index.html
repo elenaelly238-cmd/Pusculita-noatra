@@ -3,136 +3,159 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5f7f2">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#f5f8f2">
 <title>Pușculița – Bugetul nostru</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#25352d;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
-main{max-width:600px;margin:auto;padding:20px 0}h1{font-size:29px;margin:5px 0}h2{font-size:19px}p{color:#718078}
-.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 3px 15px #2030200b}
-input,select{width:100%;padding:14px;border:1px solid #dce5dc;border-radius:12px;margin:6px 0;font-size:16px;background:#fff;color:#25352d}
-button{border:0;border-radius:12px;padding:14px 18px;background:#27845e;color:#fff;font-size:15px;font-weight:600;cursor:pointer}button:disabled{opacity:.55}
-button.secondary{background:#e8f1e9;color:#27845e}button.danger{background:#fff0ed;color:#c44c3d}.full{width:100%}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amount{font-size:25px;font-weight:750;margin:8px 0}.green{color:#27845e}.red{color:#c44c3d}
-.muted{font-size:13px;color:#89958d}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.item{padding:13px 0;border-bottom:1px solid #edf0eb}.hidden{display:none!important}
-#status{font-size:13px;color:#27845e}.progress{height:9px;background:#edf1eb;border-radius:10px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:#27845e}
-.code{padding:12px;background:#e8f1e9;border-radius:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:.15em}
+:root{--bg:#f4f7f1;--card:#fff;--ink:#24352e;--muted:#7d8982;--green:#258260;--green2:#e8f2eb;--line:#e6ebe5;--red:#c45c58;--amber:#a97822;--shadow:0 12px 32px #263b2b0d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 15px;background:var(--green);color:white;font-weight:700}button.secondary{background:var(--green2);color:var(--green)}button.ghost{background:transparent;color:var(--green);border:1px solid var(--line)}button.danger{background:#faeeee;color:var(--red)}button:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1080px;margin:auto;padding:22px 18px 90px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.brand{display:flex;align-items:center;gap:12px}.pig{font-size:35px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.brand h1{font-size:28px;margin:2px 0}.heart{font-size:23px}.monthbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0}.monthbar h2{margin:0;font-size:20px;text-transform:capitalize}.monthnav{display:flex;gap:6px}.monthnav button{padding:8px 12px}
+.tabs{display:flex;gap:7px;overflow:auto;padding:4px 0 14px;position:sticky;top:0;background:var(--bg);z-index:5}.tabs button{white-space:nowrap;background:#fff;color:#5e6c63;border:1px solid var(--line);padding:10px 13px}.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:var(--shadow);border:1px solid #edf0eb;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span6{grid-column:span 6}.span4{grid-column:span 4}.card h3{margin:0 0 14px;font-size:17px}.big{font-size:30px;font-weight:800;letter-spacing:-.04em}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.statrow{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.statrow:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}.progress{height:9px;background:#edf1ec;border-radius:99px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);border-radius:99px}.item{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.itemmain{flex:1;min-width:0}.itemmain strong{display:block}.itemmain small{color:var(--muted)}.amount{font-weight:750;white-space:nowrap}.pill{display:inline-flex;align-items:center;border-radius:99px;padding:5px 9px;font-size:11px;font-weight:700;background:#edf2ed;color:#607166}.pill.paid{background:#e5f3e9;color:#237b50}.pill.due{background:#fff3dc;color:#946716}.pill.late{background:#fae9e8;color:#b24c47}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #dfe6df;border-radius:11px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus,textarea:focus{border-color:#69a88a;box-shadow:0 0 0 3px #25826017}label{display:block;font-size:12px;color:#66746b;font-weight:650;margin:0 0 6px}.field{margin-bottom:12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.formgrid .full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.empty{padding:25px;text-align:center;color:var(--muted)}.check{width:22px;height:22px;accent-color:var(--green)}.rowend{display:flex;align-items:center;justify-content:space-between;gap:12px}.sectionhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.sectionhead h3{margin:0}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line)}th{font-size:11px;color:var(--muted);text-transform:uppercase}td input{min-width:95px}.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dayname{text-align:center;font-size:11px;color:var(--muted);padding:6px 0}.day{background:#fff;border:1px solid var(--line);border-radius:10px;min-height:74px;padding:6px;font-size:12px}.day.today{border:2px solid var(--green)}.day .dot{display:block;margin-top:4px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--green)}.day .dot.unpaid{color:var(--amber)}.day.blank{background:transparent;border:0}.notice{padding:12px 14px;border-radius:12px;background:#fff7e8;color:#85601e;font-size:13px;margin:12px 0}.success{background:#e9f5ed;color:#286b48}.error{background:#fae9e8;color:#a3433e}.hidden{display:none!important}.login{max-width:470px;margin:8vh auto;background:white;border-radius:24px;padding:26px;box-shadow:var(--shadow)}.login h2{margin-top:0}.login .brand{margin-bottom:22px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24352e;color:#fff;padding:12px 18px;border-radius:99px;z-index:20;box-shadow:var(--shadow);max-width:90%;text-align:center}.goalcard{border:1px solid var(--line);border-radius:15px;padding:14px;margin:10px 0}.foot{margin-top:24px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:720px){.wrap{padding:16px 12px 80px}.brand h1{font-size:24px}.span8,.span6,.span4{grid-column:span 12}.big{font-size:27px}.card{padding:15px}.formgrid{grid-template-columns:1fr}.formgrid .full{grid-column:auto}.day{min-height:58px;padding:4px;font-size:11px}.day .dot{font-size:9px}.tabs{margin:0 -12px;padding-left:12px;padding-right:12px}}
 </style>
 </head>
-<body><main>
-<header class="row"><div><div class="muted">BUGETUL VOSTRU LUNAR</div><h1>🐷 Pușculița</h1></div><div>💚</div></header>
-<section id="login" class="card">
-<h2>Bun venit!</h2><p>Bugetul vostru, împreună.</p>
-<input id="name" placeholder="Numele tău" maxlength="60" autocomplete="name">
-<button class="full" id="create">Creează pușculița</button><br><br>
-<input id="invite" placeholder="Codul de invitație" maxlength="12" autocomplete="off">
-<button class="full secondary" id="join">Alătură-te bugetului</button>
-<p class="muted">Unul creează pușculița și trimite codul celuilalt.</p><p id="loginMsg" role="status"></p>
-</section>
-<section id="app" class="hidden">
-<div class="card"><div class="muted">SOLD DISPONIBIL</div><div class="amount green" id="balance">0 lei</div>
-<div class="grid"><div><div class="muted">VENITURI</div><b class="green" id="income">0 lei</b></div><div><div class="muted">CHELTUIELI</div><b class="red" id="expenses">0 lei</b></div></div></div>
-<div class="card"><h2>➕ Adaugă o tranzacție</h2>
-<select id="type"><option value="income">Venit</option><option value="expense">Cheltuială</option></select>
-<input id="description" placeholder="Descriere" maxlength="120">
-<input id="amount" type="number" min=".01" step=".01" inputmode="decimal" placeholder="Sumă (lei)">
-<button class="full" id="add">Adaugă</button></div>
-<div class="card"><div class="row"><h2>📋 Tranzacții</h2><span class="muted" id="month"></span></div><div id="transactions"></div></div>
-<div class="card"><h2>💰 Economii</h2>
-<input id="goalName" placeholder="Obiectiv (ex. Vacanță)" maxlength="100">
-<input id="goalTarget" type="number" min="1" step=".01" inputmode="decimal" placeholder="Țintă (lei)">
-<button class="full secondary" id="addGoal">Adaugă obiectiv</button><div id="goals"></div></div>
-<p id="status" role="status">Conectare…</p>
-<button class="full secondary" id="signout">Deconectează acest dispozitiv</button>
-</section>
-</main>
+<body>
+<div id="login" class="login">
+ <div class="brand"><div class="pig">🐷</div><div><div class="eyebrow">Bugetul vostru lunar</div><h1>Pușculița 💚</h1></div></div>
+ <h2>Bugetul vostru, împreună.</h2>
+ <p class="muted">Intrați cu un nume, apoi creați pușculița sau folosiți codul primit de la partener.</p>
+ <div class="field"><label>Numele tău</label><input id="displayName" placeholder="Ex. Elena" maxlength="40"></div>
+ <button style="width:100%" onclick="createHousehold()">Creează pușculița</button>
+ <div style="height:14px"></div>
+ <div class="field"><label>Cod de invitație</label><input id="inviteCode" placeholder="Codul primit" maxlength="12" style="text-transform:uppercase"></div>
+ <button class="secondary" style="width:100%" onclick="joinHousehold()">Alătură-te bugetului</button>
+ <div id="loginMsg" class="small" style="margin-top:14px"></div>
+</div>
+<div id="app" class="hidden">
+ <div class="wrap">
+  <header class="top"><div class="brand"><div class="pig">🐷</div><div><div class="eyebrow">Bugetul vostru lunar</div><h1>Pușculița</h1></div></div><div class="heart">💚</div></header>
+  <div class="monthbar"><h2 id="monthTitle"></h2><div class="monthnav"><button class="secondary" onclick="changeMonth(-1)">‹</button><button class="secondary" onclick="changeMonth(1)">›</button></div></div>
+  <nav class="tabs">
+   <button class="active" data-tab="home" onclick="showTab('home')">🏡 Rezumat</button>
+   <button data-tab="income" onclick="showTab('income')">💰 Venituri</button>
+   <button data-tab="expenses" onclick="showTab('expenses')">🧾 Cheltuieli</button>
+   <button data-tab="calendar" onclick="showTab('calendar')">📅 Calendar</button>
+   <button data-tab="other" onclick="showTab('other')">🛍️ Alte cheltuieli</button>
+   <button data-tab="savings" onclick="showTab('savings')">🐷 Economii</button>
+  </nav>
+  <main id="content"></main>
+  <div class="foot">Pușculița voastră • Date sincronizate prin Supabase</div>
+ </div>
+</div>
+<div id="toast" class="toast hidden"></div>
 <script>
-(()=>{'use strict';
-/* Înlocuiește cele două valori de mai jos cu Project URL și Publishable key din Supabase. */
-const SUPABASE_URL='https://mcwjkjadhhdytcjzzygv.supabase.co';
+'use strict';
+const SUPABASE_URL='https://mcwjkjadhhdytcjzzygv.supabase.coE';
 const SUPABASE_KEY='sb_publishable_K9B_S7QUQo5mNXq7yYEZ1g_4tGrkzPQ';
-const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString('ro-RO',{maximumFractionDigits:2})+' lei';
-let db,userId=null,coupleId=null,channel=null,transactions=[],goals=[];
-const msg=t=>$('loginMsg').textContent=t;
-const status=t=>{$('status').textContent=t};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const money=n=>Number(n||0).toLocaleString('ro-RO',{minimumFractionDigits:2,maximumFractionDigits:2})+' lei';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const monthKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+let sb=null,user=null,coupleId=null,invite=null,displayName='',month=new Date(),tab='home',incomes=[],expenses=[],other=[],goals=[],contrib=[],channel=null;
+const FIXED=[
+ ['Chirie',2350,'locuință'],['Rată overdraft',500,'credit'],['Rată credit',480,'credit'],['Abonament metrou',200,'transport'],['Abonamente telefoane',60,'abonamente'],['iCloud',30,'abonamente'],['Gene',140,'personal'],['Unghii',120,'personal']
+];
+const VARIABLE=['Gaze','Curent','Întreținere','Digi'];
+function toast(s){$('toast').textContent=s;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2800)}
+function msg(s,err=false){$('loginMsg').textContent=s;$('loginMsg').className=err?'small error':'small success'}
+function currentKey(){return monthKey(month)}
+function monthLabel(){return new Intl.DateTimeFormat('ro-RO',{month:'long',year:'numeric'}).format(month)}
+function setLoading(s){$('loginMsg').textContent=s}
 async function init(){
- if(SUPABASE_URL.includes('PASTE_')||SUPABASE_KEY.includes('PASTE_')){msg('Mai întâi trebuie completate datele de conectare Supabase în index.html.');return}
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
- try{
-  let {data,error}=await db.auth.getSession();if(error)throw error;
-  if(data.session)userId=data.session.user.id;
-  else{let a=await db.auth.signInAnonymously();if(a.error)throw a.error;userId=a.data.user.id}
-  const m=await db.from('couple_members').select('couple_id').eq('user_id',userId).maybeSingle();
-  if(m.error)throw m.error;if(m.data)await openBudget(m.data.couple_id);
- }catch(e){msg('Conectarea a eșuat: '+e.message)}
+ if(SUPABASE_URL.includes('PASTE_')||SUPABASE_KEY.includes('PASTE_')){msg('Completează Project URL și Publishable key în index.html.',true);return}
+ sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data,error}=await sb.auth.getSession();if(error){msg(error.message,true);return}
+ if(data.session){user=data.session.user;await restoreHousehold()} 
 }
-async function profile(name){const r=await db.from('profiles').upsert({id:userId,display_name:name});if(r.error)throw r.error}
-async function create(){
- const name=$('name').value.trim();if(!name){msg('Scrie numele tău.');return}
- try{
-  $('create').disabled=true;await profile(name);
-  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',bytes=crypto.getRandomValues(new Uint8Array(8));
-  const code=Array.from(bytes,x=>alphabet[x%alphabet.length]).join('');
-  const r=await db.rpc('create_couple',{p_name:'Pușculița noastră',p_invite_code:code});if(r.error)throw r.error;
-  alert('Codul de invitație pentru cealaltă persoană este: '+code);await openBudget(r.data);
- }catch(e){msg('Nu am putut crea pușculița: '+e.message)}finally{$('create').disabled=false}
+async function ensureAuth(){if(user)return;const {data,error}=await sb.auth.signInAnonymously();if(error)throw error;user=data.user}
+async function createHousehold(){
+ try{const name=$('displayName').value.trim();if(!name) return msg('Scrie numele tău.',true);displayName=name;await ensureAuth();const code=Math.random().toString(36).slice(2,8).toUpperCase();const {data,error}=await sb.rpc('pusculita_create_household',{p_name:'Bugetul nostru',p_invite_code:code,p_display_name:name});if(error)throw error;coupleId=typeof data==='string'?data:data?.couple_id||data?.id;invite=code;await localStorage.setItem('pusculita_name',name);if(!coupleId){const {data:m,error:e}=await sb.from('couple_member').select('couple_id').eq('user_id',user.id).limit(1).single();if(e)throw e;coupleId=m.couple_id}await enterApp();toast('Pușculița a fost creată! Cod: '+code)}catch(e){msg('Nu am putut crea pușculița: '+e.message,true)}
 }
-async function join(){
- const name=$('name').value.trim(),code=$('invite').value.trim().toUpperCase();
- if(!name||!code){msg('Completează numele și codul.');return}
- try{$('join').disabled=true;await profile(name);const r=await db.rpc('join_couple',{p_invite_code:code});if(r.error)throw r.error;await openBudget(r.data)}
- catch(e){msg('Nu am putut intra în pușculiță: '+e.message)}finally{$('join').disabled=false}
+async function joinHousehold(){
+ try{const name=$('displayName').value.trim(),code=$('inviteCode').value.trim().toUpperCase();if(!name||!code)return msg('Completează numele și codul de invitație.',true);displayName=name;await ensureAuth();const {data,error}=await sb.rpc('pusculita_join_household',{p_invite_code:code,p_display_name:name});if(error)throw error;coupleId=typeof data==='string'?data:data?.couple_id||data?.id;if(!coupleId){const {data:m,error:e}=await sb.from('couple_member').select('couple_id').eq('user_id',user.id).limit(1).single();if(e)throw e;coupleId=m.couple_id}await localStorage.setItem('pusculita_name',name);await enterApp()}catch(e){msg('Nu am putut intra în buget: '+e.message,true)}
 }
-async function openBudget(id){
- coupleId=id;$('login').classList.add('hidden');$('app').classList.remove('hidden');await refresh();
- if(channel)await db.removeChannel(channel);
- channel=db.channel('pusculita-'+id)
- .on('postgres_changes',{event:'*',schema:'public',table:'transactions',filter:'couple_id=eq.'+id},refresh)
- .on('postgres_changes',{event:'*',schema:'public',table:'goals',filter:'couple_id=eq.'+id},refresh)
- .subscribe(s=>{if(s==='SUBSCRIBED')status('🟢 Sincronizare activă')});
+async function restoreHousehold(){
+ const {data,error}=await sb.from('couple_member').select('couple_id').eq('user_id',user.id).limit(1).maybeSingle();
+ if(error){msg(error.message,true);return}if(data){coupleId=data.couple_id;displayName=localStorage.getItem('pusculita_name')||'Membru';await enterApp()}
 }
-async function refresh(){
- if(!coupleId)return;
- const [t,g]=await Promise.all([
-  db.from('transactions').select('*').eq('couple_id',coupleId).order('created_at',{ascending:false}),
-  db.from('goals').select('*').eq('couple_id',coupleId).order('created_at',{ascending:true})
- ]);
- if(t.error||g.error){status('Eroare: '+(t.error||g.error).message);return}
- transactions=t.data||[];goals=g.data||[];render();status('🟢 Sincronizat');
+async function enterApp(){
+ $('login').classList.add('hidden');$('app').classList.remove('hidden');await loadMonth();
+ if(channel)sb.removeChannel(channel);
+ channel=sb.channel('pusculita-'+coupleId).on('postgres_changes',{event:'*',schema:'public',table:'budget_incomes',filter:'couple_id=eq.'+coupleId},()=>loadMonth(false)).on('postgres_changes',{event:'*',schema:'public',table:'budget_expenses',filter:'couple_id=eq.'+coupleId},()=>loadMonth(false)).on('postgres_changes',{event:'*',schema:'public',table:'budget_other',filter:'couple_id=eq.'+coupleId},()=>loadMonth(false)).on('postgres_changes',{event:'*',schema:'public',table:'budget_savings',filter:'couple_id=eq.'+coupleId},()=>loadMonth(false)).subscribe();
 }
-async function addTransaction(){
- const description=$('description').value.trim(),amount=Number($('amount').value),type=$('type').value;
- if(!description||!Number.isFinite(amount)||amount<=0){alert('Completează descrierea și o sumă validă.');return}
- const r=await db.from('transactions').insert({couple_id:coupleId,user_id:userId,description,amount,type});
- if(r.error){alert(r.error.message);return}$('description').value='';$('amount').value='';await refresh();
+async function q(table){const {data,error}=await sb.from(table).select('*').eq('couple_id',coupleId).eq('month_key',currentKey()).order('created_at',{ascending:true});if(error)throw error;return data||[]}
+async function seedMonth(){
+ const k=currentKey();
+ const {data:inc,error:ie}=await sb.from('budget_incomes').select('id').eq('couple_id',coupleId).eq('month_key',k).limit(1);if(ie)throw ie;
+ if(!inc.length){const rows=[{couple_id:coupleId,month_key:k,person:'Ea',label:'Salariu',planned:4200,actual:4200,kind:'cash',is_received:false},{couple_id:coupleId,month_key:k,person:'Ea',label:'Bonuri de masă',planned:800,actual:800,kind:'voucher',is_received:false},{couple_id:coupleId,month_key:k,person:'Eu',label:'Salariu de bază',planned:3500,actual:3500,kind:'cash',is_received:false},{couple_id:coupleId,month_key:k,person:'Eu',label:'Bonuri de masă',planned:400,actual:400,kind:'voucher',is_received:false},{couple_id:coupleId,month_key:k,person:'Eu',label:'Bonusuri și sporuri',planned:0,actual:0,kind:'cash',is_received:false}];const {error}=await sb.from('budget_incomes').insert(rows);if(error)throw error}
+ const {data:ex,error:ee}=await sb.from('budget_expenses').select('id').eq('couple_id',coupleId).eq('month_key',k).limit(1);if(ee)throw ee;
+ if(!ex.length){const rows=[...FIXED.map(([label,amount,category])=>({couple_id:coupleId,month_key:k,label,amount,category,kind:'fixed',account:'cash',paid:false})),...VARIABLE.map(label=>({couple_id:coupleId,month_key:k,label,amount:0,category:'facturi',kind:'bill',account:'cash',paid:false}))];const {error}=await sb.from('budget_expenses').insert(rows);if(error)throw error}
 }
-async function del(id){
- if(!confirm('Ștergi această tranzacție?'))return;
- const r=await db.from('transactions').delete().eq('id',id).eq('couple_id',coupleId);if(r.error)alert(r.error.message);else await refresh();
+async function loadMonth(render=true){
+ try{await seedMonth();[incomes,expenses,other,goals,contrib]=await Promise.all([q('budget_incomes'),q('budget_expenses'),q('budget_other'),sb.from('budget_goals').select('*').eq('couple_id',coupleId).order('created_at'),sb.from('budget_savings').select('*').eq('couple_id',coupleId).eq('month_key',currentKey())]);goals=goals.data||[];contrib=contrib.data||[];const {data:allSaved}=await sb.from('budget_savings').select('goal_id,amount').eq('couple_id',coupleId);goals=goals.map(g=>({...g,saved_total:(allSaved||[]).filter(x=>x.goal_id===g.id).reduce((a,x)=>a+Number(x.amount||0),0)}));if(render)renderApp();else renderApp()}catch(e){toast('Eroare la încărcare: '+e.message)}
 }
-async function addGoal(){
- const name=$('goalName').value.trim(),target=Number($('goalTarget').value);
- if(!name||!Number.isFinite(target)||target<=0){alert('Completează obiectivul și ținta.');return}
- const r=await db.from('goals').insert({couple_id:coupleId,name,target,saved:0});
- if(r.error){alert(r.error.message);return}$('goalName').value='';$('goalTarget').value='';await refresh();
+function totals(){
+ const cashIncome=incomes.filter(x=>x.kind==='cash'&&x.is_received).reduce((a,x)=>a+Number(x.actual||0),0);
+ const voucherIncome=incomes.filter(x=>x.kind==='voucher'&&x.is_received).reduce((a,x)=>a+Number(x.actual||0),0);
+ const plannedCash=incomes.filter(x=>x.kind==='cash').reduce((a,x)=>a+Number(x.planned||0),0);
+ const plannedVoucher=incomes.filter(x=>x.kind==='voucher').reduce((a,x)=>a+Number(x.planned||0),0);
+ const paidCash=expenses.filter(x=>x.paid&&x.account==='cash').reduce((a,x)=>a+Number(x.amount||0),0);
+ const paidVoucher=expenses.filter(x=>x.paid&&x.account==='voucher').reduce((a,x)=>a+Number(x.amount||0),0);
+ const otherCash=other.filter(x=>x.account==='cash').reduce((a,x)=>a+Number(x.amount||0),0);
+ const otherVoucher=other.filter(x=>x.account==='voucher').reduce((a,x)=>a+Number(x.amount||0),0);
+ const saved=contrib.reduce((a,x)=>a+Number(x.amount||0),0);
+ const due=expenses.filter(x=>!x.paid).reduce((a,x)=>a+Number(x.amount||0),0);
+ return {cashIncome,voucherIncome,plannedCash,plannedVoucher,paidCash,paidVoucher,otherCash,otherVoucher,saved,due,cash:cashIncome-paidCash-otherCash-saved,voucher:voucherIncome-paidVoucher-otherVoucher};
 }
-function render(){
- const inc=transactions.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount),0);
- const exp=transactions.filter(x=>x.type==='expense').reduce((s,x)=>s+Number(x.amount),0);
- $('income').textContent=money(inc);$('expenses').textContent=money(exp);$('balance').textContent=money(inc-exp);
- $('month').textContent=new Date().toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
- $('transactions').innerHTML=transactions.map(x=>`<div class="item row"><div><b>${esc(x.description)}</b><div class="muted">${new Date(x.created_at).toLocaleDateString('ro-RO')}</div></div><div style="text-align:right"><b class="${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'-'}${money(x.amount)}</b><br><button class="danger" data-del="${esc(x.id)}">Șterge</button></div></div>`).join('')||'<p class="muted">Nu există tranzacții încă.</p>';
- $('transactions').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>del(b.dataset.del)));
- $('goals').innerHTML=goals.map(g=>{const p=Math.min(100,Number(g.saved)/Number(g.target)*100);return `<div class="item"><b>${esc(g.name)}</b><p>${money(g.saved)} din ${money(g.target)}</p><div class="progress"><span style="width:${p}%"></span></div></div>`}).join('')||'<p class="muted">Adăugați primul obiectiv.</p>';
+function renderApp(){ $('monthTitle').textContent=monthLabel();document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));({home:renderHome,income:renderIncome,expenses:renderExpenses,calendar:renderCalendar,other:renderOther,savings:renderSavings}[tab]||renderHome)()}
+function showTab(t){tab=t;renderApp()}function changeMonth(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);loadMonth()}
+function card(title,body,cls='span12'){return `<section class="card ${cls}"><h3>${title}</h3>${body}</section>`}
+function renderHome(){
+ const t=totals(),allExp=expenses.reduce((a,x)=>a+Number(x.amount||0),0)+other.reduce((a,x)=>a+Number(x.amount||0),0);
+ const body=`<div class="grid">
+ <section class="card span8"><div class="eyebrow">Disponibil cash după plăți și economii</div><div class="big ${t.cash>=0?'positive':'negative'}">${money(t.cash)}</div><div class="small">Bonurile sunt ținute separat și nu sunt incluse în soldul cash.</div><div class="statrow"><span>Salarii și bonusuri încasate</span><b>${money(t.cashIncome)}</b></div><div class="statrow"><span>Cheltuieli cash plătite</span><b>${money(t.paidCash+t.otherCash)}</b></div><div class="statrow"><span>Economii puse deoparte</span><b>${money(t.saved)}</b></div></section>
+ <section class="card span4"><div class="eyebrow">Sold bonuri de masă</div><div class="big">${money(t.voucher)}</div><div class="small">Încasate: ${money(t.voucherIncome)}</div><div class="small">Cheltuite: ${money(t.paidVoucher+t.otherVoucher)}</div></section>
+ <section class="card span6"><h3>Venituri planificate</h3><div class="big">${money(t.plannedCash+t.plannedVoucher)}</div><div class="small">Cash: ${money(t.plannedCash)} · Bonuri: ${money(t.plannedVoucher)}</div></section>
+ <section class="card span6"><h3>Obligații încă neplătite</h3><div class="big">${money(t.due)}</div><div class="small">${expenses.filter(x=>!x.paid).length} plăți/facturi rămase</div></section>
+ <section class="card span12"><div class="sectionhead"><h3>Următoarele plăți</h3><button class="ghost" onclick="showTab('expenses')">Vezi toate</button></div>${expenses.filter(x=>!x.paid).sort((a,b)=>(a.due_date||'9999').localeCompare(b.due_date||'9999')).slice(0,5).map(expenseRow).join('')||'<div class="empty">Nu aveți plăți restante în listă.</div>'}</section>
+ <section class="card span12"><div class="sectionhead"><h3>Obiective de economii</h3><button class="ghost" onclick="showTab('savings')">Vezi economiile</button></div>${goals.slice(0,3).map(goalRow).join('')||'<div class="empty">Adăugați primul obiectiv de economii.</div>'}</section></div>`;
+ $('content').innerHTML=body;
 }
-async function signout(){if(channel)await db.removeChannel(channel);await db.auth.signOut();location.reload()}
-$('create').addEventListener('click',create);$('join').addEventListener('click',join);
-$('add').addEventListener('click',addTransaction);$('addGoal').addEventListener('click',addGoal);$('signout').addEventListener('click',signout);
+function renderIncome(){
+ $('content').innerHTML=card('Veniturile lunii',`<p class="muted small">Veniturile se repetă automat în fiecare lună. Modificați suma încasată când diferă de estimare și bifați când a intrat efectiv.</p><div class="tablewrap"><table><thead><tr><th>Persoană</th><th>Venit</th><th>Cont</th><th>Planificat</th><th>Încasat</th><th>Încasat?</th><th></th></tr></thead><tbody>${incomes.map(x=>`<tr><td>${esc(x.person)}</td><td>${esc(x.label)}</td><td>${x.kind==='voucher'?'Bonuri':'Cash'}</td><td><input type="number" min="0" step=".01" value="${x.planned}" onchange="updateIncome('${x.id}','planned',this.value)"></td><td><input type="number" min="0" step=".01" value="${x.actual}" onchange="updateIncome('${x.id}','actual',this.value)"></td><td><input class="check" type="checkbox" ${x.is_received?'checked':''} onchange="updateIncome('${x.id}','is_received',this.checked)"></td><td><button class="ghost" onclick="editIncome('${x.id}')">✎</button></td></tr>`).join('')}</tbody></table></div><div class="actions"><button class="secondary" onclick="addIncome()">＋ Adaugă venit</button></div>`,'span12');
+}
+async function updateIncome(id,key,val){const value=key==='is_received'?val:Number(val);const {error}=await sb.from('budget_incomes').update({[key]:value}).eq('id',id);if(error)toast(error.message);else loadMonth()}
+function editIncome(id){const x=incomes.find(a=>a.id===id);const person=prompt('Persoana:',x.person);if(person===null)return;const label=prompt('Denumirea venitului:',x.label);if(label===null)return;const kind=prompt('Tip cont: cash sau voucher',x.kind);if(kind===null)return;sb.from('budget_incomes').update({person,label,kind:kind==='voucher'?'voucher':'cash'}).eq('id',id).then(({error})=>{if(error)toast(error.message);else loadMonth()})}
+async function addIncome(){const label=prompt('Denumirea venitului:');if(!label)return;const amount=Number(prompt('Suma planificată:', '0')||0);const person=prompt('Persoana (Ea / Eu):','Eu')||'Eu';const kind=prompt('Cont: cash sau voucher','cash')==='voucher'?'voucher':'cash';const {error}=await sb.from('budget_incomes').insert({couple_id:coupleId,month_key:currentKey(),person,label,planned:amount,actual:amount,kind,is_received:false});if(error)toast(error.message);else loadMonth()}
+function expenseRow(x){const status=x.paid?'<span class="pill paid">Plătit</span>':x.due_date?'<span class="pill due">De plătit</span>':'<span class="pill">Fără dată</span>';return `<div class="item"><input class="check" type="checkbox" ${x.paid?'checked':''} onchange="togglePaid('${x.id}',this.checked)"><div class="itemmain"><strong>${esc(x.label)}</strong><small>${x.due_date?'Scadentă: '+new Date(x.due_date+'T12:00:00').toLocaleDateString('ro-RO'):'Alegeți data scadentă'} · ${esc(x.category||'')}</small></div><div class="amount">${money(x.amount)}</div>${status}<button class="ghost" onclick="editExpense('${x.id}')">✎</button></div>`}
+function renderExpenses(){
+ $('content').innerHTML=card('Cheltuieli și facturi',`<div class="notice">Bifarea „Plătit” scade suma din soldul contului selectat. Facturile variabile pornesc de la 0 lei în fiecare lună.</div><div class="sectionhead"><h3>Cheltuieli recurente și facturi</h3><button class="secondary" onclick="addExpense()">＋ Adaugă</button></div>${expenses.map(expenseRow).join('')}`,'span12');
+}
+async function togglePaid(id,paid){const {error}=await sb.from('budget_expenses').update({paid}).eq('id',id);if(error)toast(error.message);else loadMonth()}
+async function editExpense(id){
+ const x=expenses.find(a=>a.id===id);const amount=prompt('Sumă (lei):',String(x.amount));if(amount===null)return;const date=prompt('Data scadentă (YYYY-MM-DD) sau lasă gol:',x.due_date||'');if(date===null)return;const account=prompt('Cont: cash sau voucher',x.account||'cash');if(account===null)return;const label=prompt('Denumire:',x.label);if(label===null)return;
+ const {error}=await sb.from('budget_expenses').update({amount:Number(amount)||0,due_date:date||null,account:account==='voucher'?'voucher':'cash',label}).eq('id',id);if(error)toast(error.message);else loadMonth()
+}
+async function addExpense(){const label=prompt('Denumirea cheltuielii:');if(!label)return;const amount=Number(prompt('Suma (lei):','0')||0);const date=prompt('Data scadentă YYYY-MM-DD (opțional):','');const {error}=await sb.from('budget_expenses').insert({couple_id:coupleId,month_key:currentKey(),label,amount,due_date:date||null,category:'diverse',kind:'extra',account:'cash',paid:false});if(error)toast(error.message);else loadMonth()}
+function renderCalendar(){
+ const y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1),days=new Date(y,m+1,0).getDate(),offset=(first.getDay()+6)%7;
+ let cells='';for(let i=0;i<offset;i++)cells+='<div class="day blank"></div>';
+ for(let d=1;d<=days;d++){const date=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,items=expenses.filter(x=>x.due_date===date);cells+=`<div class="day ${new Date().toDateString()===new Date(y,m,d).toDateString()?'today':''}"><b>${d}</b>${items.map(x=>`<span class="dot ${x.paid?'':'unpaid'}" title="${esc(x.label)}">${x.paid?'✓ ':''}${esc(x.label)}</span>`).join('')}</div>`}
+ $('content').innerHTML=card('Calendarul plăților',`<div class="calendar">${['Lu','Ma','Mi','Jo','Vi','Sâ','Du'].map(x=>`<div class="dayname">${x}</div>`).join('')}${cells}</div><div style="margin-top:18px"><h3>Plăți programate</h3>${expenses.filter(x=>x.due_date).sort((a,b)=>a.due_date.localeCompare(b.due_date)).map(expenseRow).join('')||'<div class="empty">Alegeți o dată la fiecare cheltuială pentru a o vedea în calendar.</div>'}</div>`,'span12');
+}
+function renderOther(){
+ $('content').innerHTML=card('Alte cheltuieli',`<p class="muted small">Adăugați cumpărături și cheltuieli neprevăzute. Înregistrările rămân în istoric.</p><div class="formgrid"><div><label>Denumire</label><input id="otherLabel" placeholder="Ex. Cumpărături"></div><div><label>Sumă (lei)</label><input id="otherAmount" type="number" min="0" step=".01" placeholder="0"></div><div><label>Categorie</label><select id="otherCat"><option>Alimente</option><option>Transport</option><option>Casă</option><option>Sănătate</option><option>Ieșiri</option><option>Haine</option><option>Diverse</option></select></div><div><label>Plătit din</label><select id="otherAccount"><option value="cash">Cash / card</option><option value="voucher">Bonuri de masă</option></select></div><div><label>Data</label><input id="otherDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div><label>Notă (opțional)</label><input id="otherNote" placeholder="Detalii"></div></div><div class="actions"><button onclick="saveOther()">Adaugă cheltuiala</button></div><div class="sectionhead" style="margin-top:22px"><h3>Istoric ${monthLabel()}</h3></div>${other.slice().sort((a,b)=>b.spent_on.localeCompare(a.spent_on)).map(x=>`<div class="item"><div class="itemmain"><strong>${esc(x.label)}</strong><small>${esc(x.category)} · ${new Date(x.spent_on+'T12:00:00').toLocaleDateString('ro-RO')} · ${x.account==='voucher'?'Bonuri':'Cash'} ${x.note?'· '+esc(x.note):''}</small></div><div class="amount">${money(x.amount)}</div><button class="ghost" onclick="deleteOther('${x.id}')">✕</button></div>`).join('')||'<div class="empty">Nu există cheltuieli adăugate luna aceasta.</div>'}`,'span12');
+}
+async function saveOther(){const label=$('otherLabel').value.trim(),amount=Number($('otherAmount').value);if(!label||amount<=0)return toast('Completează denumirea și o sumă mai mare decât 0.');const {error}=await sb.from('budget_other').insert({couple_id:coupleId,month_key:currentKey(),label,amount,category:$('otherCat').value,account:$('otherAccount').value,spent_on:$('otherDate').value,note:$('otherNote').value});if(error)toast(error.message);else{toast('Cheltuială adăugată');loadMonth()}}
+async function deleteOther(id){if(!confirm('Ștergi această cheltuială din istoric?'))return;const {error}=await sb.from('budget_other').delete().eq('id',id);if(error)toast(error.message);else loadMonth()}
+function goalRow(g){const saved=Number(g.saved_total||0),target=Number(g.target_amount||0),p=target?Math.min(100,saved/target*100):0;return `<div class="goalcard"><div class="rowend"><strong>${esc(g.name)}</strong><b>${money(saved)} / ${money(target)}</b></div><div class="progress" style="margin:10px 0"><i style="width:${p}%"></i></div><div class="small">${p.toFixed(0)}% realizat ${g.target_date?'· termen '+new Date(g.target_date+'T12:00:00').toLocaleDateString('ro-RO'):''}</div></div>`}
+function renderSavings(){
+ $('content').innerHTML=card('Obiective de economii',`<div class="formgrid"><div><label>Numele obiectivului</label><input id="goalName" placeholder="Ex. Vacanță"></div><div><label>Suma dorită (lei)</label><input id="goalTarget" type="number" min="1" placeholder="10000"></div><div><label>Termen (opțional)</label><input id="goalDate" type="date"></div><div style="display:flex;align-items:end"><button style="width:100%" onclick="addGoal()">＋ Creează obiectiv</button></div></div><div style="margin-top:18px">${goals.map(g=>`${goalRow(g)}<div class="formgrid"><div><label>Depunere pentru ${esc(g.name)}</label><input id="contrib-${g.id}" type="number" min=".01" step=".01" placeholder="Sumă în lei"></div><div><label>Persoană</label><select id="who-${g.id}"><option>Împreună</option><option>Eu</option><option>Ea</option></select></div><div class="full"><button class="secondary" onclick="addContribution('${g.id}')">Adaugă depunere (se scade din disponibil)</button></div></div>`).join('')||'<div class="empty">Creați un obiectiv pentru a începe să economisiți.</div>'}</div><h3 style="margin-top:22px">Depuneri în ${monthLabel()}</h3>${contrib.map(x=>`<div class="item"><div class="itemmain"><strong>${money(x.amount)}</strong><small>${esc(x.person)} · ${esc(x.note||'Depunere')}</small></div><span class="pill paid">Economisit</span></div>`).join('')||'<div class="empty">Nu ați înregistrat depuneri luna aceasta.</div>'}`,'span12');
+}
+async function addGoal(){const name=$('goalName').value.trim(),target=Number($('goalTarget').value);if(!name||target<=0)return toast('Completează numele și suma obiectivului.');const {error}=await sb.from('budget_goals').insert({couple_id:coupleId,name,target_amount:target,target_date:$('goalDate').value||null});if(error)toast(error.message);else loadMonth()}
+async function addContribution(id){const amount=Number($('contrib-'+id).value),person=$('who-'+id).value;if(amount<=0)return toast('Introdu o sumă validă.');const {error}=await sb.from('budget_savings').insert({couple_id:coupleId,month_key:currentKey(),goal_id:id,amount,person,note:'Depunere'});if(error)toast(error.message);else{toast('Depunerea a fost înregistrată');loadMonth()}}
 init();
-})();
 </script>
 </body></html>
