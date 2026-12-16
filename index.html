@@ -77,7 +77,7 @@ async function joinHousehold(){
  try{const name=$('displayName').value.trim(),code=$('inviteCode').value.trim().toUpperCase();if(!name||!code)return msg('Completează numele și codul de invitație.',true);displayName=name;await ensureAuth();const {data,error}=await sb.rpc('pusculita_join_household',{p_invite_code:code,p_display_name:name});if(error)throw error;coupleId=typeof data==='string'?data:data?.couple_id||data?.id;if(!coupleId){const {data:m,error:e}=await sb.from('couple_members').select('couple_id').eq('user_id',user.id).limit(1).single();if(e)throw e;coupleId=m.couple_id}await localStorage.setItem('pusculita_name',name);await enterApp()}catch(e){msg('Nu am putut intra în buget: '+e.message,true)}
 }
 async function restoreHousehold(){
- const {data,error}=await sb.from('couple_member').select('couple_id').eq('user_id',user.id).limit(1).maybeSingle();
+ const {data,error}=await sb.from('couple_members').select('couple_id').eq('user_id',user.id).limit(1).maybeSingle();
  if(error){msg(error.message,true);return}if(data){coupleId=data.couple_id;displayName=localStorage.getItem('pusculita_name')||'Membru';await enterApp()}
 }
 async function enterApp(){
