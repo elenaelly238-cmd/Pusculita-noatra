@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7f2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Pușculița – Bugetul nostru</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f7f2;color:#25352d;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+main{max-width:600px;margin:auto;padding:20px 0}h1{font-size:29px;margin:5px 0}h2{font-size:19px}p{color:#718078}
+.card{background:#fff;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 3px 15px #2030200b}
+input,select{width:100%;padding:14px;border:1px solid #dce5dc;border-radius:12px;margin:6px 0;font-size:16px;background:#fff;color:#25352d}
+button{border:0;border-radius:12px;padding:14px 18px;background:#27845e;color:#fff;font-size:15px;font-weight:600;cursor:pointer}button:disabled{opacity:.55}
+button.secondary{background:#e8f1e9;color:#27845e}button.danger{background:#fff0ed;color:#c44c3d}.full{width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.amount{font-size:25px;font-weight:750;margin:8px 0}.green{color:#27845e}.red{color:#c44c3d}
+.muted{font-size:13px;color:#89958d}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.item{padding:13px 0;border-bottom:1px solid #edf0eb}.hidden{display:none!important}
+#status{font-size:13px;color:#27845e}.progress{height:9px;background:#edf1eb;border-radius:10px;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:#27845e}
+.code{padding:12px;background:#e8f1e9;border-radius:12px;text-align:center;font-size:22px;font-weight:800;letter-spacing:.15em}
+</style>
+</head>
+<body><main>
+<header class="row"><div><div class="muted">BUGETUL VOSTRU LUNAR</div><h1>🐷 Pușculița</h1></div><div>💚</div></header>
+<section id="login" class="card">
+<h2>Bun venit!</h2><p>Bugetul vostru, împreună.</p>
+<input id="name" placeholder="Numele tău" maxlength="60" autocomplete="name">
+<button class="full" id="create">Creează pușculița</button><br><br>
+<input id="invite" placeholder="Codul de invitație" maxlength="12" autocomplete="off">
+<button class="full secondary" id="join">Alătură-te bugetului</button>
+<p class="muted">Unul creează pușculița și trimite codul celuilalt.</p><p id="loginMsg" role="status"></p>
+</section>
+<section id="app" class="hidden">
+<div class="card"><div class="muted">SOLD DISPONIBIL</div><div class="amount green" id="balance">0 lei</div>
+<div class="grid"><div><div class="muted">VENITURI</div><b class="green" id="income">0 lei</b></div><div><div class="muted">CHELTUIELI</div><b class="red" id="expenses">0 lei</b></div></div></div>
+<div class="card"><h2>➕ Adaugă o tranzacție</h2>
+<select id="type"><option value="income">Venit</option><option value="expense">Cheltuială</option></select>
+<input id="description" placeholder="Descriere" maxlength="120">
+<input id="amount" type="number" min=".01" step=".01" inputmode="decimal" placeholder="Sumă (lei)">
+<button class="full" id="add">Adaugă</button></div>
+<div class="card"><div class="row"><h2>📋 Tranzacții</h2><span class="muted" id="month"></span></div><div id="transactions"></div></div>
+<div class="card"><h2>💰 Economii</h2>
+<input id="goalName" placeholder="Obiectiv (ex. Vacanță)" maxlength="100">
+<input id="goalTarget" type="number" min="1" step=".01" inputmode="decimal" placeholder="Țintă (lei)">
+<button class="full secondary" id="addGoal">Adaugă obiectiv</button><div id="goals"></div></div>
+<p id="status" role="status">Conectare…</p>
+<button class="full secondary" id="signout">Deconectează acest dispozitiv</button>
+</section>
+</main>
+<script>
+(()=>{'use strict';
+/* Înlocuiește cele două valori de mai jos cu Project URL și Publishable key din Supabase. */
+const SUPABASE_URL='https://mcwkjkadhhdytcjzzygv.supabase.co';
+const SUPABASE_KEY='sb_publishable_K9B_S7QUQo5mNXq7yYEZ1g_4tGrkzPQ';
+const $=id=>document.getElementById(id), money=n=>Number(n||0).toLocaleString('ro-RO',{maximumFractionDigits:2})+' lei';
+let db,userId=null,coupleId=null,channel=null,transactions=[],goals=[];
+const msg=t=>$('loginMsg').textContent=t;
+const status=t=>{$('status').textContent=t};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function init(){
+ if(SUPABASE_URL.includes('PASTE_')||SUPABASE_KEY.includes('PASTE_')){msg('Mai întâi trebuie completate datele de conectare Supabase în index.html.');return}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
+ try{
+  let {data,error}=await db.auth.getSession();if(error)throw error;
+  if(data.session)userId=data.session.user.id;
+  else{let a=await db.auth.signInAnonymously();if(a.error)throw a.error;userId=a.data.user.id}
+  const m=await db.from('couple_members').select('couple_id').eq('user_id',userId).maybeSingle();
+  if(m.error)throw m.error;if(m.data)await openBudget(m.data.couple_id);
+ }catch(e){msg('Conectarea a eșuat: '+e.message)}
+}
+async function profile(name){const r=await db.from('profiles').upsert({id:userId,display_name:name});if(r.error)throw r.error}
+async function create(){
+ const name=$('name').value.trim();if(!name){msg('Scrie numele tău.');return}
+ try{
+  $('create').disabled=true;await profile(name);
+  const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',bytes=crypto.getRandomValues(new Uint8Array(8));
+  const code=Array.from(bytes,x=>alphabet[x%alphabet.length]).join('');
+  const r=await db.rpc('create_couple',{p_name:'Pușculița noastră',p_invite_code:code});if(r.error)throw r.error;
+  alert('Codul de invitație pentru cealaltă persoană este: '+code);await openBudget(r.data);
+ }catch(e){msg('Nu am putut crea pușculița: '+e.message)}finally{$('create').disabled=false}
+}
+async function join(){
+ const name=$('name').value.trim(),code=$('invite').value.trim().toUpperCase();
+ if(!name||!code){msg('Completează numele și codul.');return}
+ try{$('join').disabled=true;await profile(name);const r=await db.rpc('join_couple',{p_invite_code:code});if(r.error)throw r.error;await openBudget(r.data)}
+ catch(e){msg('Nu am putut intra în pușculiță: '+e.message)}finally{$('join').disabled=false}
+}
+async function openBudget(id){
+ coupleId=id;$('login').classList.add('hidden');$('app').classList.remove('hidden');await refresh();
+ if(channel)await db.removeChannel(channel);
+ channel=db.channel('pusculita-'+id)
+ .on('postgres_changes',{event:'*',schema:'public',table:'transactions',filter:'couple_id=eq.'+id},refresh)
+ .on('postgres_changes',{event:'*',schema:'public',table:'goals',filter:'couple_id=eq.'+id},refresh)
+ .subscribe(s=>{if(s==='SUBSCRIBED')status('🟢 Sincronizare activă')});
+}
+async function refresh(){
+ if(!coupleId)return;
+ const [t,g]=await Promise.all([
+  db.from('transactions').select('*').eq('couple_id',coupleId).order('created_at',{ascending:false}),
+  db.from('goals').select('*').eq('couple_id',coupleId).order('created_at',{ascending:true})
+ ]);
+ if(t.error||g.error){status('Eroare: '+(t.error||g.error).message);return}
+ transactions=t.data||[];goals=g.data||[];render();status('🟢 Sincronizat');
+}
+async function addTransaction(){
+ const description=$('description').value.trim(),amount=Number($('amount').value),type=$('type').value;
+ if(!description||!Number.isFinite(amount)||amount<=0){alert('Completează descrierea și o sumă validă.');return}
+ const r=await db.from('transactions').insert({couple_id:coupleId,user_id:userId,description,amount,type});
+ if(r.error){alert(r.error.message);return}$('description').value='';$('amount').value='';await refresh();
+}
+async function del(id){
+ if(!confirm('Ștergi această tranzacție?'))return;
+ const r=await db.from('transactions').delete().eq('id',id).eq('couple_id',coupleId);if(r.error)alert(r.error.message);else await refresh();
+}
+async function addGoal(){
+ const name=$('goalName').value.trim(),target=Number($('goalTarget').value);
+ if(!name||!Number.isFinite(target)||target<=0){alert('Completează obiectivul și ținta.');return}
+ const r=await db.from('goals').insert({couple_id:coupleId,name,target,saved:0});
+ if(r.error){alert(r.error.message);return}$('goalName').value='';$('goalTarget').value='';await refresh();
+}
+function render(){
+ const inc=transactions.filter(x=>x.type==='income').reduce((s,x)=>s+Number(x.amount),0);
+ const exp=transactions.filter(x=>x.type==='expense').reduce((s,x)=>s+Number(x.amount),0);
+ $('income').textContent=money(inc);$('expenses').textContent=money(exp);$('balance').textContent=money(inc-exp);
+ $('month').textContent=new Date().toLocaleDateString('ro-RO',{month:'long',year:'numeric'});
+ $('transactions').innerHTML=transactions.map(x=>`<div class="item row"><div><b>${esc(x.description)}</b><div class="muted">${new Date(x.created_at).toLocaleDateString('ro-RO')}</div></div><div style="text-align:right"><b class="${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'-'}${money(x.amount)}</b><br><button class="danger" data-del="${esc(x.id)}">Șterge</button></div></div>`).join('')||'<p class="muted">Nu există tranzacții încă.</p>';
+ $('transactions').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>del(b.dataset.del)));
+ $('goals').innerHTML=goals.map(g=>{const p=Math.min(100,Number(g.saved)/Number(g.target)*100);return `<div class="item"><b>${esc(g.name)}</b><p>${money(g.saved)} din ${money(g.target)}</p><div class="progress"><span style="width:${p}%"></span></div></div>`}).join('')||'<p class="muted">Adăugați primul obiectiv.</p>';
+}
+async function signout(){if(channel)await db.removeChannel(channel);await db.auth.signOut();location.reload()}
+$('create').addEventListener('click',create);$('join').addEventListener('click',join);
+$('add').addEventListener('click',addTransaction);$('addGoal').addEventListener('click',addGoal);$('signout').addEventListener('click',signout);
+init();
+})();
+</script>
+</body></html>
